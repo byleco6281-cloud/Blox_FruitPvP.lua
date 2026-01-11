@@ -1,0 +1,336 @@
+-- Nova UI | Made by Filipex_Edits on TikTok
+-- Blox Fruits • Mobile Friendly • Animations + Mega Jump Button
+-- January 2026
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local Lighting = game:GetService("Lighting")
+local StarterGui = game:GetService("StarterGui")
+
+local LocalPlayer = Players.LocalPlayer
+local CoreGui = game:GetService("CoreGui")
+
+-- Settings
+local Settings = {
+    WalkSpeed = 16,
+    JumpPower = 50,
+    SuperJump = false,
+    MegaJump = false,
+    Aimbot = false,
+    KillAura = false,
+    ESP_Players = false,
+    ESP_Fruits = false,
+    FastGraphics = false
+}
+
+local NovaUI_Visible = true
+
+-- =============================================
+--               ANIMATED UI
+-- =============================================
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "NovaUI"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = CoreGui
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0.42, 0, 0.70, 0)
+MainFrame.Position = UDim2.new(0.29, 0, 0.15, 0)
+MainFrame.BackgroundColor3 = Color3.fromRGB(10, 10, 16)
+MainFrame.BorderSizePixel = 0
+MainFrame.ClipsDescendants = true
+MainFrame.Parent = ScreenGui
+
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0, 18)
+UICorner.Parent = MainFrame
+
+local UIGradient = Instance.new("UIGradient")
+UIGradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(18,18,32)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(6,6,12))
+}
+UIGradient.Rotation = 90
+UIGradient.Parent = MainFrame
+
+-- Title Bar
+local TitleBar = Instance.new("Frame")
+TitleBar.Size = UDim2.new(1,0,0,54)
+TitleBar.BackgroundColor3 = Color3.fromRGB(16,16,26)
+TitleBar.BorderSizePixel = 0
+TitleBar.Parent = MainFrame
+
+local TitleCorner = Instance.new("UICorner")
+TitleCorner.CornerRadius = UDim.new(0,18)
+TitleCorner.Parent = TitleBar
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(0.68,0,1,0)
+Title.BackgroundTransparency = 1
+Title.Text = "Nova UI"
+Title.TextColor3 = Color3.fromRGB(255, 175, 85)
+Title.TextSize = 26
+Title.Font = Enum.Font.GothamBlack
+Title.TextXAlignment = Enum.TextXAlignment.Center
+Title.Parent = TitleBar
+
+local Credit = Instance.new("TextLabel")
+Credit.Size = UDim2.new(0.32,0,1,0)
+Credit.Position = UDim2.new(0.68,0,0,0)
+Credit.BackgroundTransparency = 1
+Credit.Text = "by Filipex_Edits"
+Credit.TextColor3 = Color3.fromRGB(130,130,160)
+Credit.TextSize = 14
+Credit.Font = Enum.Font.Gotham
+Credit.TextXAlignment = Enum.TextXAlignment.Center
+Credit.Parent = TitleBar
+
+-- Close / Show-Hide Button
+local ToggleVisibility = Instance.new("TextButton")
+ToggleVisibility.Size = UDim2.new(0,46,0,46)
+ToggleVisibility.Position = UDim2.new(1,-52,0,4)
+ToggleVisibility.BackgroundColor3 = Color3.fromRGB(210, 60, 60)
+ToggleVisibility.Text = "X"
+ToggleVisibility.TextColor3 = Color3.new(1,1,1)
+ToggleVisibility.TextSize = 26
+ToggleVisibility.Font = Enum.Font.GothamBold
+ToggleVisibility.Parent = TitleBar
+
+local tvCorner = Instance.new("UICorner")
+tvCorner.CornerRadius = UDim.new(0,12)
+tvCorner.Parent = ToggleVisibility
+
+-- Animacja chowania/pokazywania UI
+local function ToggleUI()
+    NovaUI_Visible = not NovaUI_Visible
+    
+    local targetPos = NovaUI_Visible and UDim2.new(0.29, 0, 0.15, 0) or UDim2.new(0.29, 0, -1, 0)
+    local tweenInfo = TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+    
+    TweenService:Create(MainFrame, tweenInfo, {Position = targetPos}):Play()
+end
+
+ToggleVisibility.MouseButton1Click:Connect(ToggleUI)
+
+-- =============================================
+--                  TABS (animowane)
+-- =============================================
+
+local TabContainer = Instance.new("Frame")
+TabContainer.Size = UDim2.new(1,0,0,54)
+TabContainer.Position = UDim2.new(0,0,0,54)
+TabContainer.BackgroundTransparency = 1
+TabContainer.Parent = MainFrame
+
+local TabLayout = Instance.new("UIListLayout")
+TabLayout.FillDirection = Enum.FillDirection.Horizontal
+TabLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+TabLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+TabLayout.Padding = UDim.new(0.025, 0)
+TabLayout.Parent = TabContainer
+
+local Pages = {}
+
+local function CreateTab(name)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0.31, 0, 0.82, 0)
+    btn.BackgroundColor3 = Color3.fromRGB(22,22,36)
+    btn.Text = name
+    btn.TextColor3 = Color3.fromRGB(170,170,190)
+    btn.TextSize = 18
+    btn.Font = Enum.Font.GothamSemibold
+    btn.Parent = TabContainer
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0,12)
+    corner.Parent = btn
+    
+    local page = Instance.new("ScrollingFrame")
+    page.Size = UDim2.new(1,0,1,-108)
+    page.Position = UDim2.new(0,0,0,108)
+    page.BackgroundTransparency = 1
+    page.ScrollBarThickness = 5
+    page.Visible = false
+    page.Parent = MainFrame
+    
+    Pages[name] = page
+    
+    btn.MouseButton1Click:Connect(function()
+        -- Animacja zmiany zakładki
+        for _, p in pairs(Pages) do
+            p.Visible = false
+        end
+        page.Visible = true
+        
+        for _, b in pairs(TabContainer:GetChildren()) do
+            if b:IsA("TextButton") then
+                TweenService:Create(b, TweenInfo.new(0.3), {
+                    BackgroundColor3 = Color3.fromRGB(22,22,36),
+                    TextColor3 = Color3.fromRGB(170,170,190)
+                }):Play()
+            end
+        end
+        
+        TweenService:Create(btn, TweenInfo.new(0.3), {
+            BackgroundColor3 = Color3.fromRGB(55,55,85),
+            TextColor3 = Color3.new(1,1,1)
+        }):Play()
+    end)
+    
+    return page
+end
+
+-- Tworzenie zakładek
+local PvPTab = CreateTab("PvP")
+local ESPTab = CreateTab("ESP")
+local MoveTab = CreateTab("Movement")
+
+-- Domyślnie otwarta pierwsza zakładka
+PvPTab.Visible = true
+TabContainer:GetChildren()[1].BackgroundColor3 = Color3.fromRGB(55,55,85)
+TabContainer:GetChildren()[1].TextColor3 = Color3.new(1,1,1)
+
+-- =============================================
+--               Mega Jump Button
+-- =============================================
+
+local MegaJumpBtn = Instance.new("TextButton")
+MegaJumpBtn.Size = UDim2.new(0.18, 0, 0.18, 0)
+MegaJumpBtn.Position = UDim2.new(0.41, 0, 0.82, 0)  -- nad domyślnym jump buttonem Roblox
+MegaJumpBtn.BackgroundColor3 = Color3.fromRGB(80, 180, 255)
+MegaJumpBtn.Text = "MEGA\nJUMP"
+MegaJumpBtn.TextColor3 = Color3.new(1,1,1)
+MegaJumpBtn.TextSize = 16
+MegaJumpBtn.Font = Enum.Font.GothamBold
+MegaJumpBtn.Parent = ScreenGui
+
+local mjCorner = Instance.new("UICorner")
+mjCorner.CornerRadius = UDim.new(1,0)  -- koło
+mjCorner.Parent = MegaJumpBtn
+
+local mjStroke = Instance.new("UIStroke")
+mjStroke.Color = Color3.fromRGB(120, 220, 255)
+mjStroke.Thickness = 2.5
+mjStroke.Transparency = 0.4
+mjStroke.Parent = MegaJumpBtn
+
+-- Pulsująca animacja Mega Jump buttona
+spawn(function()
+    while true do
+        if Settings.MegaJump then
+            TweenService:Create(MegaJumpBtn, TweenInfo.new(1.4, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+                BackgroundColor3 = Color3.fromRGB(100, 200, 255)
+            }):Play()
+            TweenService:Create(mjStroke, TweenInfo.new(1.4), {Transparency = 0.1}):Play()
+        else
+            TweenService:Create(MegaJumpBtn, TweenInfo.new(1.4), {
+                BackgroundColor3 = Color3.fromRGB(80, 180, 255)
+            }):Play()
+            TweenService:Create(mjStroke, TweenInfo.new(1.4), {Transparency = 0.4}):Play()
+        end
+        wait(1.5)
+    end
+end)
+
+MegaJumpBtn.MouseButton1Click:Connect(function()
+    Settings.MegaJump = not Settings.MegaJump
+    StarterGui:SetCore("SendNotification", {
+        Title = "Mega Jump",
+        Text = Settings.MegaJump and "Mega Jump ACTIVATED!" or "Mega Jump OFF",
+        Duration = 2.5
+    })
+end)
+
+-- Mega Jump działanie
+UserInputService.JumpRequest:Connect(function()
+    if Settings.MegaJump and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+        local hrp = LocalPlayer.Character.HumanoidRootPart
+        hrp.Velocity = Vector3.new(hrp.Velocity.X, 180, hrp.Velocity.Z)
+        
+        -- Efekt cząsteczkowy przy skoku
+        local sparkle = Instance.new("ParticleEmitter")
+        sparkle.Texture = "rbxassetid://243660364"
+        sparkle.Color = ColorSequence.new(Color3.fromRGB(100,220,255))
+        sparkle.Lifetime = NumberRange.new(0.6,1.2)
+        sparkle.Rate = 80
+        sparkle.Speed = NumberRange.new(12,20)
+        sparkle.Parent = hrp
+        game.Debris:AddItem(sparkle, 1.2)
+    end
+end)
+
+-- =============================================
+--               PROSTE TOGGLE (PvP, ESP, itd.)
+-- =============================================
+
+local function CreateToggle(parent, text, yPos, callback)
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(0.92,0,0,64)
+    frame.Position = UDim2.new(0.04,0,yPos,0)
+    frame.BackgroundColor3 = Color3.fromRGB(20,20,30)
+    frame.BorderSizePixel = 0
+    frame.Parent = parent
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0,12)
+    corner.Parent = frame
+    
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(0.68,0,1,0)
+    label.BackgroundTransparency = 1
+    label.Text = text
+    label.TextColor3 = Color3.new(1,1,1)
+    label.TextSize = 18
+    label.Font = Enum.Font.GothamSemibold
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Parent = frame
+    
+    local toggle = Instance.new("TextButton")
+    toggle.Size = UDim2.new(0.26,0,0.72,0)
+    toggle.Position = UDim2.new(0.71,0,0.14,0)
+    toggle.BackgroundColor3 = Color3.fromRGB(190,60,60)
+    toggle.Text = "OFF"
+    toggle.TextColor3 = Color3.new(1,1,1)
+    toggle.TextSize = 16
+    toggle.Font = Enum.Font.GothamBold
+    toggle.Parent = frame
+    
+    local tcorner = Instance.new("UICorner")
+    tcorner.CornerRadius = UDim.new(0,10)
+    tcorner.Parent = toggle
+    
+    local active = false
+    
+    toggle.MouseButton1Click:Connect(function()
+        active = not active
+        toggle.Text = active and "ON" or "OFF"
+        
+        local targetColor = active and Color3.fromRGB(60,190,100) or Color3.fromRGB(190,60,60)
+        TweenService:Create(toggle, TweenInfo.new(0.35, Enum.EasingStyle.Quint), {
+            BackgroundColor3 = targetColor
+        }):Play()
+        
+        callback(active)
+    end)
+end
+
+-- Wypełnienie zakładek (przykłady)
+CreateToggle(PvPTab, "Kill Aura", 0.04, function(v) Settings.KillAura = v end)
+CreateToggle(PvPTab, "Aimbot", 0.20, function(v) Settings.Aimbot = v end)
+
+CreateToggle(ESPTab, "Player ESP", 0.04, function(v) Settings.ESP_Players = v end)
+CreateToggle(ESPTab, "Fruit ESP", 0.20, function(v) Settings.ESP_Fruits = v end)
+
+CreateToggle(MoveTab, "Super Jump", 0.04, function(v) Settings.SuperJump = v end)
+CreateToggle(MoveTab, "Fast Mode", 0.20, function(v)
+    if v then
+        Lighting.GlobalShadows = false
+        Lighting.FogEnd = 99999
+    end
+end)
+
+print("Nova UI z animacjami i Mega Jump Button załadowana!")
+print("Kliknij X żeby ukryć/pokazać • Mega Jump nad domyślnym skokiem")
